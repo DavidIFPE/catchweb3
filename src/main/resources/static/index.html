@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catch — 8x8 (Knizia)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+    <h1>Catch — Tabuleiro 8×8</h1>
+    <p class="subtitle">Dois jogadores remotos via WebSockets</p>
+</header>
+
+<main class="layout">
+    <!-- Painel de controle -->
+    <section class="panel">
+        <div class="controls">
+            <button id="btn-join-h" class="btn primary" aria-label="Entrar como Jogador 1 (Horizontal)">
+                Entrar como Jogador 1 (H)
+            </button>
+            <button id="btn-join-v" class="btn primary" aria-label="Entrar como Jogador 2 (Vertical)">
+                Entrar como Jogador 2 (V)
+            </button>
+            <button id="btn-reset" class="btn danger" aria-label="Reiniciar jogo">
+                Reiniciar
+            </button>
+        </div>
+
+        <!-- Mensagens/status -->
+        <div class="status">
+            <div>
+                <strong>Status:</strong>
+                <span id="status-text">Aguardando jogadores…</span>
+            </div>
+            <div>
+                <strong>Vez:</strong>
+                <span id="turn-text">—</span>
+            </div>
+            <div class="message-area" role="status" aria-live="polite">
+                <span id="message-text">Clique em “Entrar” para começar.</span>
+            </div>
+        </div>
+
+        <!-- Tabela de pontuação -->
+        <div class="scoreboard">
+            <table aria-label="Tabela de pontuação">
+                <thead>
+                <tr>
+                    <th>Jogador</th>
+                    <th>Marcação ‘X’</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="player-h">
+                        <span class="badge badge-h" aria-hidden="true"></span>
+                        Jogador 1 (H)
+                    </td>
+                    <td id="score-h">0</td>
+                </tr>
+                <tr>
+                    <td class="player-v">
+                        <span class="badge badge-v" aria-hidden="true"></span>
+                        Jogador 2 (V)
+                    </td>
+                    <td id="score-v">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Tabuleiro 8×8 -->
+    <section class="board-wrapper">
+        <div id="board" class="board" role="grid" aria-label="Tabuleiro 8 por 8">
+            <!-- 64 células: geradas aqui para início; depois o JS atualiza classes/estados -->
+            <!-- Linhas 0..7 -->
+            <!-- Cada célula tem data-r/data-c para facilitar o handler futuro de clique -->
+            <!-- Linha 0 -->
+            <div class="cell" data-r="0" data-c="0" role="gridcell" aria-label="(0,0)"></div>
+            <div class="cell" data-r="0" data-c="1" role="gridcell" aria-label="(0,1)"></div>
+            <div class="cell" data-r="0" data-c="2" role="gridcell" aria-label="(0,2)"></div>
+            <div class="cell" data-r="0" data-c="3" role="gridcell" aria-label="(0,3)"></div>
+            <div class="cell" data-r="0" data-c="4" role="gridcell" aria-label="(0,4)"></div>
+            <div class="cell" data-r="0" data-c="5" role="gridcell" aria-label="(0,5)"></div>
+            <div class="cell" data-r="0" data-c="6" role="gridcell" aria-label="(0,6)"></div>
+            <div class="cell" data-r="0" data-c="7" role="gridcell" aria-label="(0,7)"></div>
+
+            <!-- Linha 1 -->
+            <div class="cell" data-r="1" data-c="0" role="gridcell" aria-label="(1,0)"></div>
+            <div class="cell" data-r="1" data-c="1" role="gridcell" aria-label="(1,1)"></div>
+            <div class="cell" data-r="1" data-c="2" role="gridcell" aria-label="(1,2)"></div>
+            <div class="cell" data-r="1" data-c="3" role="gridcell" aria-label="(1,3)"></div>
+            <div class="cell" data-r="1" data-c="4" role="gridcell" aria-label="(1,4)"></div>
+            <div class="cell" data-r="1" data-c="5" role="gridcell" aria-label="(1,5)"></div>
+            <div class="cell" data-r="1" data-c="6" role="gridcell" aria-label="(1,6)"></div>
+            <div class="cell" data-r="1" data-c="7" role="gridcell" aria-label="(1,7)"></div>
+
+            <!-- Linha 2 -->
+            <div class="cell" data-r="2" data-c="0" role="gridcell" aria-label="(2,0)"></div>
+            <div class="cell" data-r="2" data-c="1" role="gridcell" aria-label="(2,1)"></div>
+            <div class="cell" data-r="2" data-c="2" role="gridcell" aria-label="(2,2)"></div>
+            <div class="cell" data-r="2" data-c="3" role="gridcell" aria-label="(2,3)"></div>
+            <div class="cell" data-r="2" data-c="4" role="gridcell" aria-label="(2,4)"></div>
+            <div class="cell" data-r="2" data-c="5" role="gridcell" aria-label="(2,5)"></div>
+            <div class="cell" data-r="2" data-c="6" role="gridcell" aria-label="(2,6)"></div>
+            <div class="cell" data-r="2" data-c="7" role="gridcell" aria-label="(2,7)"></div>
+
+            <!-- Linha 3 -->
+            <div class="cell" data-r="3" data-c="0" role="gridcell" aria-label="(3,0)"></div>
+            <div class="cell" data-r="3" data-c="1" role="gridcell" aria-label="(3,1)"></div>
+            <div class="cell" data-r="3" data-c="2" role="gridcell" aria-label="(3,2)"></div>
+            <div class="cell" data-r="3" data-c="3" role="gridcell" aria-label="(3,3)"></div>
+            <div class="cell" data-r="3" data-c="4" role="gridcell" aria-label="(3,4)"></div>
+            <div class="cell" data-r="3" data-c="5" role="gridcell" aria-label="(3,5)"></div>
+            <div class="cell" data-r="3" data-c="6" role="gridcell" aria-label="(3,6)"></div>
+            <div class="cell" data-r="3" data-c="7" role="gridcell" aria-label="(3,7)"></div>
+
+            <!-- Linha 4 -->
+            <div class="cell" data-r="4" data-c="0" role="gridcell" aria-label="(4,0)"></div>
+            <div class="cell" data-r="4" data-c="1" role="gridcell" aria-label="(4,1)"></div>
+            <div class="cell" data-r="4" data-c="2" role="gridcell" aria-label="(4,2)"></div>
+            <div class="cell" data-r="4" data-c="3" role="gridcell" aria-label="(4,3)"></div>
+            <div class="cell" data-r="4" data-c="4" role="gridcell" aria-label="(4,4)"></div>
+            <div class="cell" data-r="4" data-c="5" role="gridcell" aria-label="(4,5)"></div>
+            <div class="cell" data-r="4" data-c="6" role="gridcell" aria-label="(4,6)"></div>
+            <div class="cell" data-r="4" data-c="7" role="gridcell" aria-label="(4,7)"></div>
+
+            <!-- Linha 5 -->
+            <div class="cell" data-r="5" data-c="0" role="gridcell" aria-label="(5,0)"></div>
+            <div class="cell" data-r="5" data-c="1" role="gridcell" aria-label="(5,1)"></div>
+            <div class="cell" data-r="5" data-c="2" role="gridcell" aria-label="(5,2)"></div>
+            <div class="cell" data-r="5" data-c="3" role="gridcell" aria-label="(5,3)"></div>
+            <div class="cell" data-r="5" data-c="4" role="gridcell" aria-label="(5,4)"></div>
+            <div class="cell" data-r="5" data-c="5" role="gridcell" aria-label="(5,5)"></div>
+            <div class="cell" data-r="5" data-c="6" role="gridcell" aria-label="(5,6)"></div>
+            <div class="cell" data-r="5" data-c="7" role="gridcell" aria-label="(5,7)"></div>
+
+            <!-- Linha 6 -->
+            <div class="cell" data-r="6" data-c="0" role="gridcell" aria-label="(6,0)"></div>
+            <div class="cell" data-r="6" data-c="1" role="gridcell" aria-label="(6,1)"></div>
+            <div class="cell" data-r="6" data-c="2" role="gridcell" aria-label="(6,2)"></div>
+            <div class="cell" data-r="6" data-c="3" role="gridcell" aria-label="(6,3)"></div>
+            <div class="cell" data-r="6" data-c="4" role="gridcell" aria-label="(6,4)"></div>
+            <div class="cell" data-r="6" data-c="5" role="gridcell" aria-label="(6,5)"></div>
+            <div class="cell" data-r="6" data-c="6" role="gridcell" aria-label="(6,6)"></div>
+            <div class="cell" data-r="6" data-c="7" role="gridcell" aria-label="(6,7)"></div>
+
+            <!-- Linha 7 -->
+            <div class="cell" data-r="7" data-c="0" role="gridcell" aria-label="(7,0)"></div>
+            <div class="cell" data-r="7" data-c="1" role="gridcell" aria-label="(7,1)"></div>
+            <div class="cell" data-r="7" data-c="2" role="gridcell" aria-label="(7,2)"></div>
+            <div class="cell" data-r="7" data-c="3" role="gridcell" aria-label="(7,3)"></div>
+            <div class="cell" data-r="7" data-c="4" role="gridcell" aria-label="(7,4)"></div>
+            <div class="cell" data-r="7" data-c="5" role="gridcell" aria-label="(7,5)"></div>
+            <div class="cell" data-r="7" data-c="6" role="gridcell" aria-label="(7,6)"></div>
+            <div class="cell" data-r="7" data-c="7" role="gridcell" aria-label="(7,7)"></div>
+        </div>
+
+        <!-- Legenda das cores/estados -->
+        <div class="legend">
+            <div class="legend-item">
+                <span class="badge badge-h"></span> Bloco H (Jogador 1)
+            </div>
+            <div class="legend-item">
+                <span class="badge badge-v"></span> Bloco V (Jogador 2)
+            </div>
+            <div class="legend-item">
+                <span class="badge badge-xh">X</span> Captura H (1–3)
+            </div>
+            <div class="legend-item">
+                <span class="badge badge-xv">X</span> Captura V (1–3)
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <small>Implementação didática — Spring Boot + HTML/CSS/JS (WebSockets)</small>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

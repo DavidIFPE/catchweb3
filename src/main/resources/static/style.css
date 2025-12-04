@@ -1,0 +1,190 @@
+/* Layout base */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+    margin: 0;
+    background: radial-gradient(1200px 800px at 50% -200px, #1f2937 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+}
+
+
+:root {
+    --bg: #0f172a;           /* slate-900 */
+    --panel: #111827;        /* gray-900 */
+    --text: #e5e7eb;         /* gray-200 */
+    --muted: #9ca3af;        /* gray-400 */
+
+    --primary: #2563eb;      /* blue-600 */
+    --primary-700: #1d4ed8;  /* blue-700 */
+    --danger: #ef4444;       /* red-500 */
+
+    --cell-size: 50px;
+    --gap: 2px;
+    --board-border: 1px;
+    --cell-border: 1px;
+
+    --h: #0284c7;            /* cyan-600 (H - horizontal) */
+    --v: #ea580c;            /* orange-600 (V - vertical) */
+    --xh: #22c55e;           /* green-500 (X capturado por H) */
+    --xv: #d946ef;           /* f padding: 20px;  --xv: #d946ef;           /* fuchsia-500 (X capturado por V) */
+    text-align: center;
+}
+.header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    letter-spacing: 0.5px;
+}
+.subtitle {
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: var(--gap);
+    padding: 0 20px 20px;
+}
+
+/* Painel lateral */
+.panel {
+    background: var(--panel);
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 0 0 1px #0b1020 inset, 0 8px 24px rgba(0,0,0,0.35);
+}
+
+.controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.btn {
+    appearance: none;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #fff;
+    transition: transform 0.03s ease, background 0.15s ease;
+}
+.btn.primary { background: var(--primary); }
+.btn.primary:hover { background: var(--primary-700); }
+.btn.danger { background: var(--danger); }
+.btn:active { transform: translateY(1px); }
+
+.status {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+.message-area {
+    background: #0b1020;
+    border: 1px dashed #1f2937;
+    padding: 10px;
+    border-radius: 8px;
+    color: var(--muted);
+}
+
+.scoreboard table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+.scoreboard th, .scoreboard td {
+    border-bottom: 1px solid #1f2937;
+    padding: 8px 6px;
+}
+.scoreboard thead th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+}
+.player-h, .player-v { display: flex; align-items: center; gap: 8px; }
+.badge { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; }
+.badge-h { background: var(--h); }
+.badge-v { background: var(--v); }
+.badge-xh { background: var(--xh); color: #042; }
+.badge-xv { background: var(--xv); color: #320235; }
+
+/* Tabuleiro */
+.board-wrapper {
+    display: grid;
+    gap: 12px;
+    align-items: start;
+    justify-items: center;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(8, var(--cell-size));
+    grid-template-rows: repeat(8, var(--cell-size));
+    gap: 2px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 2px solid var(--board-border);
+    background: linear-gradient(180deg, #0b1020 0%, #0a1224 100%);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+}
+
+.cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    background: #0f172a; /* base (vazia) */
+    border: 1px solid var(--cell-border);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px #0a1224;
+    transition: background 0.1s ease, outline 0.1s ease;
+    position: relative;
+    cursor: pointer; /* vamos habilitar clicks via JS depois */
+}
+
+.cell:hover {
+    outline: 2px solid #1d4ed8; /* indica célula selecionável */
+    outline-offset: -2px;
+}
+
+/* Estados visuais de célula (serão aplicados via classes pelo JS) */
+.cell.h { background: color-mix(in oklab, var(--h) 70%, #0f172a); }
+.cell.v { background: color-mix(in oklab, var(--v) 70%, #0f172a); }
+
+/* Marcações X (capturas) — usam pseudo-elementos para desenhar o X */
+.cell.xh::before,
+.cell.xv::before {
+    content: "×";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.cell.xh::before { color: var(--xh); text-shadow: 0 0 8px rgba(34,197,94,0.35); }
+.cell.xv::before { color: var(--xv); text-shadow: 0 0 8px rgba(217,70,239,0.35); }
+
+/* Legenda */
+.legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Rodapé */
+.footer {
+    padding: 16px;
+    text-align: center;
+    color: var(--muted);
+}
+
+
+.header {
+}
